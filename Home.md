@@ -10,11 +10,12 @@
 ## Features
 
 * Written in Kotlin
+* Based on ActivityResultLauncher
 * Built using Kotlin DSL
 * No boilerplate code
 * Easy initialisation
 * Common management for Activities and Fragments
-* Identifies permissions with `Never ask again` flag
+* Identifies permissions with 'Never ask again' flag
 * Provides a built-in Material Dialog to navigate user into settings screen
 * Manages permission-grant callback from settings screen
 
@@ -37,53 +38,41 @@ allprojects {
 
 ```
 dependencies {
-    implementation 'com.github.smokelaboratory:freedom:1.0.0'
+    implementation 'com.github.smokelaboratory:freedom:2.0.0'
 }
 ```
 
 ## Usage
 
-#### Initialization and configuration
-
-For activity :
+#### Initialisation and configuration
+Create instance of `freedom` once while initialising a screen, for instance in `onCreate` of an activity on in `onViewCreated` of a fragment
 ```kotlin
-val freedom = freedom(this){
-            permissions = arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            userResponse = { areAllGranted, permissionStatus ->
-                //handle user response
-            }
+val freedom = freedom(
+            this,
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        ) { isGranted, status ->
+           //handle user response
         }
 ```
-For fragment :
-```kotlin
-val freedom = freedom(requireActivity(), this){
-            permissions = arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-            userResponse = { areAllGranted, permissionStatus ->
-                //handle user response
-            }
-        }
-```
-#### Intercepting permission results
 
+#### Requesting permission
 ```kotlin
-override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        freedom.onRequestPermissionsResult(requestCode, permissions, grantResults)
-    }
+freedom.request()
 ```
 
 #### Prompting users with built-in Material Dialog
 
 If user denies any permission and marks it as `Never ask again`, prompt user to go to settings and grant the required permission using following code. Popup content can be customized using `popupConfigurations`.
 ```kotlin
-freedom = freedom(this) {
-            ...
-            ...
-            shouldShowSettingsPopup = true
-            popupConfigurations {
+val freedom = freedom(
+            ...,
+            ...,
+            {
                 title = "Permission needed"
                 negativeButtonText = "Not Now"
             }
+        ) { isGranted, status ->
+            //handle user response
         }
 ```
 To show popup manually :
@@ -91,21 +80,10 @@ To show popup manually :
 freedom.showSettingsPop()
 ```
 
-#### Intercepting settings permission-grant callbacks
-
-Add following code to check the granted permissions after user returns from the settings screen.
-```kotlin
-override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        freedom.onActivityResult(requestCode, resultCode, data)
-    }
-```
-
-
 ## License
 
 ```
-   Copyright © 2020 smokelaboratory
+   Copyright © 2021 smokelaboratory
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
