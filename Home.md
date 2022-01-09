@@ -10,6 +10,7 @@
 ## Features
 
 * Written in Kotlin
+* Support for Jetpack Compose
 * Based on ActivityResultLauncher
 * Built using Kotlin DSL
 * No boilerplate code
@@ -38,7 +39,7 @@ allprojects {
 
 ```
 dependencies {
-    implementation 'com.github.smokelaboratory:freedom:2.0.1'
+    implementation 'com.github.smokelaboratory:freedom:3.0.0'
 }
 ```
 
@@ -80,10 +81,31 @@ To show popup manually :
 freedom.showSettingsPop()
 ```
 
+#### Support for Jetpack Compose
+Use `Freedom` composable function and pass `rememberFreedomRequester()` & permission array. Use the requestor to request permissions
+```kotlin
+@Composable
+fun PermissionDemo() {
+    val freedomRequest = rememberFreedomRequester()
+    
+    Freedom(
+        freedomRequest,
+        arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+        onPermissionResult = { isGranted, status ->
+            //...
+        },
+        initialContent = {
+            Text(text = "Ask permission", modifier = Modifier.clickable {
+                freedomRequest.request()
+            })
+        })
+}
+```
+
 ## License
 
 ```
-   Copyright © 2021 smokelaboratory
+   Copyright © 2022 smokelaboratory
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
